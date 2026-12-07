@@ -35,6 +35,16 @@ const coverAlt =
   `Imagem do projeto ${project.data.title}`;
 const galleryImages = project.data.gallery ?? [];
 
+/* Links opcionais: apenas endereços HTTP(S) */
+const projectLinks = [
+  { href: project.data.demo, label: "Acessar projeto", primary: true },
+  { href: project.data.repository, label: "Código-fonte", primary: false },
+  { href: project.data.video, label: "Vídeo demonstrativo", primary: false },
+].filter(
+  (link): link is { href: string; label: string; primary: boolean } =>
+    typeof link.href === "string" && /^https?:\/\//i.test(link.href)
+);
+
 /* Monta o índice a partir dos títulos do Markdown */
 const sections = headings.filter(
   (heading) => heading.depth === 2
@@ -88,6 +98,23 @@ const relatedProjects = (await getCollection("projects"))
               <span>{technology}</span>
             ))}
           </div>
+          {projectLinks.length > 0 && (
+            <div class="project-hero__actions">
+              {projectLinks.map((link) => (
+                <a
+                  class:list={[
+                    "project-hero__action",
+                    { "project-hero__action--primary": link.primary }
+                  ]}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <!-- Capa real ou apresentação abstrata -->
@@ -378,6 +405,40 @@ const relatedProjects = (await getCollection("projects"))
     background: rgba(177, 139, 255, 0.06);
     color: #e4d7f6;
     font-size: 0.74rem;
+  }
+
+  /* Links externos do projeto */
+  .project-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+  .project-hero__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(177, 139, 255, 0.42);
+    border-radius: 9px;
+    background: rgba(177, 139, 255, 0.06);
+    color: #e4d7f6;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .project-hero__action--primary {
+    border-color: #b18bff;
+    background: rgba(122, 65, 192, 0.32);
+  }
+  .project-hero__action:hover {
+    border-color: #d6b5ff;
+    background: rgba(122, 65, 192, 0.4);
+  }
+  .project-hero__action:focus-visible {
+    outline: 2px solid #d6b5ff;
+    outline-offset: 4px;
   }
 
   /* Visual abstrato temporário */

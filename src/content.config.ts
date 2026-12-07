@@ -33,6 +33,9 @@ const projects = defineCollection({
 
     demo: z.string().url().optional(),
 
+    /* Vídeo demonstrativo opcional */
+    video: z.string().url().optional(),
+
     /* Capa opcional do projeto */
     cover: z.string().optional(),
 
