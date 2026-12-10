@@ -1,5 +1,7 @@
 
 ---
+import { getTranslations } from "../../i18n";
+const t = getTranslations(Astro.currentLocale);
 import { portfolioContact } from "../../config/site";
 
 type ChannelId =
@@ -37,8 +39,8 @@ const whatsappHref = whatsappIsPhone
 const channels: ContactChannel[] = [
   {
     id: "email",
-    title: "E-mail",
-    description: "Propostas e orçamentos",
+    title: t.contact.email,
+    description: t.contact.emailDescription,
     href: portfolioContact.email.trim()
       ? `mailto:${portfolioContact.email.trim()}`
       : "",
@@ -47,21 +49,21 @@ const channels: ContactChannel[] = [
   {
     id: "whatsapp",
     title: "WhatsApp",
-    description: "Conversas diretas",
+    description: t.contact.whatsappDescription,
     href: whatsappHref,
     external: true
   },
   {
     id: "discord",
     title: "Discord",
-    description: "Comunicação online",
+    description: t.contact.discordDescription,
     href: portfolioContact.discord.trim(),
     external: true
   },
   {
     id: "github",
     title: "GitHub",
-    description: "Código e projetos",
+    description: t.contact.githubDescription,
     href: portfolioContact.github.trim(),
     external: true
   }
@@ -87,26 +89,23 @@ import PanelFrame from "../ui/PanelFrame.astro";
     <div class="contact-intro">
       <SectionMarker
         number="06"
-        label="CONTATO / COLABORAÇÃO"
+        label={t.contact.marker}
         />
 
 
         <h2 id="contact-title">
-        Vamos construir
-        <span class="glow-word"> algo juntos?</span>
+        {t.contact.lead}<span class="glow-word">{t.contact.highlight}</span>
         </h2>
 
 
       <p>
-        Tem uma ideia ou projeto em mente?
-        Escolha um canal para conversarmos
-        sobre os objetivos e possibilidades.
+        {t.contact.description}
       </p>
 
       <div class="contact-divider"></div>
 
       <span class="contact-note">
-        Desenvolvimento · Automação · Audiovisual
+        {t.contact.note}
       </span>
     </div>
 
@@ -210,7 +209,7 @@ import PanelFrame from "../ui/PanelFrame.astro";
 
           {channel.external && (
             <span class="sr-only">
-              (abre em nova aba)
+              {t.contact.newTab}
             </span>
           )}
         </a>
@@ -219,8 +218,7 @@ import PanelFrame from "../ui/PanelFrame.astro";
       {activeChannels.length === 0 && (
         <div class="contact-empty">
           <p>
-            Os canais profissionais serão
-            disponibilizados em breve.
+            {t.contact.empty}
           </p>
         </div>
       )}

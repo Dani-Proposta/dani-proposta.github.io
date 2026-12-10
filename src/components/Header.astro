@@ -1,60 +1,102 @@
-
 ---
+import { getLocale, getTranslations } from "../i18n";
+import { equivalentPath } from "../i18n/routes";
+interface Props { hasEnglish?: boolean; }
+const { hasEnglish = true } = Astro.props;
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+
+const homePath = locale === "en" ? "/en/" : "/";
+
 const navItems = [
-  { id: "inicio", label: "Início", href: "/#inicio" },
-  { id: "servicos", label: "Serviços", href: "/#servicos" },
-  { id: "projetos", label: "Projetos", href: "/#projetos" },
-  { id: "faq", label: "FAQ", href: "/#faq" },
-  { id: "contato", label: "Contato", href: "/#contato" }
+  { id: "inicio", label: t.nav.home, href: `${homePath}#inicio` },
+  { id: "servicos", label: t.nav.services, href: `${homePath}#servicos` },
+  { id: "projetos", label: t.nav.projects, href: `${homePath}#projetos` },
+  { id: "faq", label: t.nav.faq, href: `${homePath}#faq` },
+  { id: "contato", label: t.nav.contact, href: `${homePath}#contato` },
 ];
 
-const pathname =
-  Astro.url.pathname.replace(/\/+$/, "") || "/";
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 
-const initialActive =
-  pathname === "/"
-    ? "inicio"
-    : pathname.startsWith("/projetos")
-      ? "projetos"
-      : pathname.startsWith("/servicos")
-        ? "servicos"
-        : "";
+const normalizedPath = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+
+const isHome = normalizedPath === "/";
+const ptPath = equivalentPath(pathname, "pt-br");
+const enPath = hasEnglish ? equivalentPath(pathname, "en") : undefined;
+const preferenceText = locale === "en" ? "Saved language preference" : "Idioma salvo como preferência";
+
+const initialActive = isHome
+  ? "inicio"
+  : /^\/(projetos|projects)(\/|$)/.test(normalizedPath)
+    ? "projetos"
+    : /^\/(servicos|services)(\/|$)/.test(normalizedPath)
+      ? "servicos"
+      : "";
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
     <a
       class="site-header__brand"
-      href="/#inicio"
-      aria-label="Dani — Voltar ao início"
+      href={`${homePath}#inicio`}
+      aria-label={t.nav.backHome}
     >
       Dani<span>.</span>
     </a>
 
-    <nav class="site-nav" aria-label="Navegação principal">
+    <nav class="site-nav" aria-label={t.nav.label}>
       {navItems.map((item) => (
         <a
           href={item.href}
           data-nav-section={item.id}
           class:list={[
             "site-nav__link",
-            { "is-active": initialActive === item.id }
+            { "is-active": initialActive === item.id },
           ]}
-          aria-current={
-            initialActive === item.id
-              ? "location"
-              : undefined
-          }
+          aria-current={initialActive === item.id ? "location" : undefined}
         >
           {item.label}
         </a>
       ))}
     </nav>
 
-    <div
-      class="site-header__balance"
-      aria-hidden="true"
-    ></div>
+    {ptPath && enPath ? (
+      <nav class="site-language" aria-label={t.language.label}>
+        <a
+          href={ptPath}
+          lang="pt-BR"
+          hreflang="pt-BR"
+          aria-label="Português"
+          data-language-choice="pt-br"
+          data-preference-label={preferenceText}
+          class:list={[
+            "site-language__link",
+            { "is-active": locale === "pt-br" },
+          ]}
+          aria-current={locale === "pt-br" ? "page" : undefined}
+        >
+          PT
+        </a>
+
+        <span aria-hidden="true">/</span>
+
+        <a
+          href={enPath}
+          lang="en"
+          hreflang="en"
+          aria-label="English"
+          data-language-choice="en"
+          data-preference-label={preferenceText}
+          class:list={["site-language__link", { "is-active": locale === "en" }]}
+          aria-current={locale === "en" ? "page" : undefined}
+        >
+          EN
+        </a>
+      </nav>
+    ) : (
+      <div class="site-header__balance" aria-hidden="true"></div>
+    )}
   </div>
 </header>
 
@@ -102,8 +144,7 @@ const initialActive =
   .site-header__brand span {
     color: var(--color-accent);
 
-    text-shadow:
-      0 0 12px rgba(177, 139, 255, 0.7);
+    text-shadow: 0 0 12px rgba(177, 139, 255, 0.7);
   }
 
   /* Navegação centralizada */
@@ -269,4 +310,159 @@ const initialActive =
       transition: none;
     }
   }
+
+
+/* Seletor de idiomas */
+.site-language {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.25rem;
+
+  padding: 0.3rem;
+
+  border: 1px solid rgba(177, 139, 255, 0.22);
+  border-radius: 999px;
+
+  background: rgba(17, 23, 40, 0.7);
+}
+
+.site-language > span {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.site-language__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 36px;
+  min-height: 36px;
+
+  padding: 0.35rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Interação */
+.site-language__link:hover:not(.is-active) {
+  color: #ffffff;
+  background: rgba(177, 139, 255, 0.18);
+}
+
+/* Idioma ativo */
+.site-language__link.is-active {
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    rgba(102, 69, 185, 0.7),
+    rgba(162, 88, 224, 0.55)
+  );
+
+  border-color: rgba(197, 157, 255, 0.5);
+
+  box-shadow: 0 0 12px rgba(177, 139, 255, 0.2);
+}
+
+.site-language__link:focus-visible {
+  outline: 2px solid #dec6ff;
+  outline-offset: 3px;
+}
+
+/* Organização no mobile */
+@media (max-width: 720px) {
+  .site-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .site-header__brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .site-language {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  .site-language__link {
+    transition: none;
+  }
+}
+
+  /* Indica a preferência salva sem substituir a rota escolhida. */
+  .site-language__link[data-preferred="true"]::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #d8bbff;
+  }
+  .site-language__link { white-space: nowrap; }
+  @media (min-width: 721px) and (max-width: 900px) {
+    .site-header__inner { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+    .site-language__link { min-width: 30px; padding-inline: 0.25rem; }
+  }
 </style>
+
+<script>
+  const languageLinks =
+    document.querySelectorAll<HTMLAnchorElement>(
+      "[data-language-choice]"
+    );
+
+  let preferred: string | null = null;
+  try { preferred = localStorage.getItem("portfolio-language"); } catch {}
+  languageLinks.forEach((link) => {
+    if (preferred === link.dataset.languageChoice) {
+      link.dataset.preferred = "true";
+      link.title = link.dataset.preferenceLabel ?? "";
+      const label = link.getAttribute("aria-label");
+      if (label) link.setAttribute("aria-label", `${label} — ${link.title}`);
+    }
+    link.addEventListener("click", () => {
+      const language = link.dataset.languageChoice;
+
+      if (language) {
+        try {
+          localStorage.setItem(
+            "portfolio-language",
+            language
+          );
+        } catch {
+          // O seletor continua funcionando sem armazenamento.
+        }
+      }
+
+      // Preserva a seção atual ao alternar o idioma.
+      const destination = new URL(link.href);
+
+      if (["/", "/en/", "/en"].includes(window.location.pathname)) {
+        destination.hash = window.location.hash;
+      }
+
+      link.href = destination.toString();
+    });
+  });
+</script>

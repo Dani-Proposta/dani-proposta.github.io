@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+import OrbitalNavigation from "../home/OrbitalNavigation.astro";
+import CosmicScene from "../home/CosmicScene.astro";
+
+import StackSection from "../home/StackSection.astro";
+import FeaturedProjects from "../home/FeaturedProjects.astro";
+import FAQ from "../home/FAQ.astro";
+import ContactSection from "../home/ContactSection.astro";
+
+import { getTranslations } from "../../i18n";
+
+const t = getTranslations(Astro.currentLocale);
+---
+
+<BaseLayout title={t.site.title}>
+  <OrbitalNavigation />
+
+  <CosmicScene />
+
+  <StackSection />
+
+  <FeaturedProjects />
+
+  <FAQ />
+
+  <ContactSection />
+</BaseLayout>

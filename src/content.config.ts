@@ -54,4 +54,13 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+const projectTranslations = defineCollection({
+  loader: glob({ base: "./src/content/project-translations/en", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string().min(3),
+    summary: z.string().min(10).max(220),
+    coverAlt: z.string().optional(),
+    gallery: z.array(z.object({ alt: z.string().min(1), caption: z.string().optional() })).default([]),
+  }),
+});
+export const collections = { projects, projectTranslations };

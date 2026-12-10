@@ -24,7 +24,6 @@ gallery:
     alt: "Capa do portfólio - 2"
     caption: "Teste da segunda imagem"
 
-
 repository: "https://github.com/Dani-Proposta/dani-proposta.github.io"
 demo: "https://dani-proposta.github.io/"
 ---

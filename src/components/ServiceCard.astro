@@ -1,18 +1,24 @@
 
 ---
+import { getLocale, getCopy } from "../i18n";
+const locale = getLocale(Astro.currentLocale);
+const c = getCopy(locale);
+import { servicePath } from "../i18n/routes";
+import { getServices } from "../data/services";
+
 import type { Service } from "../data/services";
 
 interface Props {
   service: Service;
 }
 
-const { service } = Astro.props;
+const service = getServices(locale).find(item => item.slug === Astro.props.service.slug) ?? Astro.props.service;
 ---
 
-<a class="service-card" href={`/servicos/${service.slug}/`}>
+<a class="service-card" href={servicePath(locale, service.slug)}>
   <h3>{service.title}</h3>
   <p>{service.summary}</p>
-  <span>Explorar serviço →</span>
+  <span>{c.exploreService}</span>
 </a>
 
 

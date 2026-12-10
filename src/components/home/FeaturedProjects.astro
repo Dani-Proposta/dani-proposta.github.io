@@ -1,19 +1,25 @@
 
 ---
-import { getCollection } from "astro:content";
+import { getLocale, getCopy } from "../../i18n";
+const locale = getLocale(Astro.currentLocale);
+const c = getCopy(locale);
+import { getProjects } from "../../data/projects";
+import { projectsPath, projectPath } from "../../i18n/routes";
+
+
 
 const featuredProjects = (
-  await getCollection("projects", ({ data }) => data.featured === true)
+  (await getProjects(locale)).filter(({ data }) => data.featured === true)
 )
-  .sort((a, b) => a.data.title.localeCompare(b.data.title, "pt-BR"))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, locale))
   .slice(0, 3);
 
 const statusLabels: Record<string, string> = {
-  "concluido": "Concluído",
-  "concluído": "Concluído",
-  "em-andamento": "Em andamento",
-  "em-desenvolvimento": "Em desenvolvimento",
-  "planejado": "Planejado"
+  "concluido": c.completed,
+  "concluído": c.completed,
+  "em-andamento": c.inProgress,
+  "em-desenvolvimento": c.inDevelopment,
+  "planejado": c.planned
 };
 import SectionMarker from "../ui/SectionMarker.astro";
 import PanelFrame from "../ui/PanelFrame.astro";
@@ -29,26 +35,24 @@ import CosmicButton from "../ui/CosmicButton.astro";
     <div class="featured-intro">
         <SectionMarker
         number="04"
-        label="PROJETOS EM DESTAQUE"
+        label={c.featuredMarker}
         />
 
 
       <h2 id="featured-title">
-        Da ideia à <span class="glow-word glow-word--warm">execução.</span>
+        {c.featuredLead}{" "}<span class="glow-word glow-word--warm">{c.featuredHighlight}</span>
       </h2>
 
 
       <p>
-        Uma seleção de projetos que demonstram
-        minhas habilidades em desenvolvimento
-        e produção audiovisual.
+        {c.featuredDesc}
       </p>
 
       <CosmicButton
-        href="/projetos/"
+        href={projectsPath(locale)}
         variant="primary"
       >
-        Ver todos os projetos
+        {c.allProjects}
       </CosmicButton>
 
     </div>
@@ -62,7 +66,7 @@ import CosmicButton from "../ui/CosmicButton.astro";
           return (
             <a
               class="featured-card"
-              href={`/projetos/${project.id}/`}
+              href={projectPath(locale, project.id)}
               data-kind={project.data.service}
             >  
             <PanelFrame />
@@ -94,7 +98,7 @@ import CosmicButton from "../ui/CosmicButton.astro";
               <div class="featured-card__body">
                 <div class="featured-card__metadata">
                   <span>
-                    {isVideo ? "AUDIOVISUAL" : "DESENVOLVIMENTO"}
+                    {isVideo ? c.audiovisual : c.development}
                   </span>
 
                   <span class="featured-card__status">
@@ -131,11 +135,10 @@ import CosmicButton from "../ui/CosmicButton.astro";
           ◇
         </span>
 
-        <h3>Novos projetos em preparação</h3>
+        <h3>{c.featuredEmpty}</h3>
 
         <p>
-          Esta seção receberá os projetos selecionados
-          para destaque conforme forem documentados.
+          {c.featuredEmptyDesc}
         </p>
       </div>
     )}

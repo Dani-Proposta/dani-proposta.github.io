@@ -1,5 +1,7 @@
 
 ---
+import { getTranslations } from "../../i18n";
+const t = getTranslations(Astro.currentLocale);
 import PanelFrame from "../ui/PanelFrame.astro";
 ---
 
@@ -12,23 +14,23 @@ import PanelFrame from "../ui/PanelFrame.astro";
 
       <div class="hero-module__heading">
         <span class="hero-module__star">✦</span>
-        <span>FLUXO CRIATIVO</span>
+        <span>{t.hero.flow}</span>
       </div>
 
       <div class="hero-module__content">
         <div class="hero-module__step">
           <span class="hero-module__number">01</span>
-          <span>IDEIAS</span>
+          <span>{t.hero.ideas}</span>
         </div>
 
         <div class="hero-module__step">
           <span class="hero-module__number">02</span>
-          <span>ESTRUTURA</span>
+          <span>{t.hero.structure}</span>
         </div>
 
         <div class="hero-module__step">
           <span class="hero-module__number">03</span>
-          <span>RESULTADOS</span>
+          <span>{t.hero.results}</span>
         </div>
       </div>
 

@@ -1,26 +1,43 @@
+
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CosmicStarfield from "../components/ui/CosmicStarfield.astro";
+
+import { getLocale, getTranslations } from "../i18n";
+import { equivalentPath } from "../i18n/routes";
 
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description?: string;
+  hasEnglish?: boolean;
+  image?: string;
 }
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
 
 const {
   title,
-  description = "Portfólio da Dani: desenvolvimento de software, automações e edição de vídeo."
+  description = t.site.description,
+  hasEnglish = true,
+  image = "/images/buraco-negro-dani.webp"
 } = Astro.props;
+const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
+const ptPath = equivalentPath(Astro.url.pathname, "pt-br");
+const enPath = hasEnglish ? equivalentPath(Astro.url.pathname, "en") : undefined;
+const canonical = absolute(equivalentPath(Astro.url.pathname, locale) ?? Astro.url.pathname);
+
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={locale === "pt-br" ? "pt-BR" : "en"}>
   <head>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
     <meta charset="UTF-8" />
 
     <meta
@@ -31,12 +48,24 @@ const {
     <meta name="description" content={description} />
 
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    {ptPath && <link rel="alternate" hreflang="pt-BR" href={absolute(ptPath)} />}
+    {enPath && <link rel="alternate" hreflang="en" href={absolute(enPath)} />}
+    {ptPath && <link rel="alternate" hreflang="x-default" href={absolute(ptPath)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
+    {enPath && <meta property="og:locale:alternate" content={locale === "en" ? "pt_BR" : "en_US"} />}
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
 
   <body>
     <CosmicStarfield />
-    
-    <Header />
+
+    <Header hasEnglish={hasEnglish} />
 
     <main id="conteudo-principal" class="container">
       <slot />

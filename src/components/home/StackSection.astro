@@ -1,5 +1,11 @@
 ---
+import { getTranslations } from "../../i18n";
+const t = getTranslations(Astro.currentLocale);
 import { stackGroups } from "../../data/stack";
+const localizedGroups = stackGroups.map((group) => ({
+  ...group,
+  ...t.stack.groups[group.id as keyof typeof t.stack.groups],
+}));
 import SectionMarker from "../ui/SectionMarker.astro";
 import PanelFrame from "../ui/PanelFrame.astro";
 ---
@@ -12,22 +18,20 @@ import PanelFrame from "../ui/PanelFrame.astro";
   <div class="stack-heading">
     <SectionMarker
       number="03"
-      label="TECNOLOGIAS & FERRAMENTAS"
+      label={t.stack.marker}
     />
 
     <h2 id="stack-title">
-      As ferramentas por trás das{" "}<span class="glow-word glow-word--blue">soluções.</span>
+      {t.stack.lead}{" "}<span class="glow-word glow-word--blue">{t.stack.highlight}</span>
     </h2>
 
     <p>
-      Tecnologias e ferramentas que utilizo em
-      desenvolvimento de software, automação
-      e produção audiovisual.
+      {t.stack.description}
     </p>
   </div>
 
   <div class="stack-grid">
-    {stackGroups.map((group) => (
+    {localizedGroups.map((group) => (
       <article
         class="stack-panel tech-panel"
         data-area={group.area}
@@ -38,8 +42,8 @@ import PanelFrame from "../ui/PanelFrame.astro";
         <div class="stack-panel__heading">
           <span class="stack-panel__category">
             {group.area === "development"
-              ? "DESENVOLVIMENTO"
-              : "AUDIOVISUAL"}
+              ? t.stack.development
+              : t.stack.audiovisual}
           </span>
 
           <h3>{group.title}</h3>

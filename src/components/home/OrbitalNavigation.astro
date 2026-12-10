@@ -1,18 +1,22 @@
 
 ---
+import { getLocale, getTranslations } from "../../i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+const homePath = locale === "en" ? "/en/" : "/";
 const chapters = [
-  { id: "inicio", number: "01", label: "Início" },
-  { id: "servicos", number: "02", label: "Serviços" },
-  { id: "stack", number: "03", label: "Stack" },
-  { id: "projetos", number: "04", label: "Projetos" },
-  { id: "faq", number: "05", label: "FAQ" },
-  { id: "contato", number: "06", label: "Contato" }
+  { id: "inicio", number: "01", label: t.nav.home },
+  { id: "servicos", number: "02", label: t.nav.services },
+  { id: "stack", number: "03", label: t.orbital.stack },
+  { id: "projetos", number: "04", label: t.nav.projects },
+  { id: "faq", number: "05", label: t.nav.faq },
+  { id: "contato", number: "06", label: t.nav.contact }
 ];
 ---
 
 <nav
   class="orbital-nav"
-  aria-label="Navegação por capítulos"
+  aria-label={t.orbital.label}
   data-orbital-nav
 >
   <div class="orbital-nav__rail">
@@ -20,14 +24,14 @@ const chapters = [
     <div class="orbital-nav__stops">
       {chapters.map((chapter, index) => (
         <a
-          href={`/#${chapter.id}`}
+          href={`${homePath}#${chapter.id}`}
           class:list={[
             "orbital-nav__stop",
             { "is-active": index === 0 }
           ]}
           data-chapter={chapter.id}
           data-label={chapter.label}
-          aria-label={`Ir para ${chapter.label}`}
+          aria-label={`${t.orbital.go} ${chapter.label}`}
           aria-current={index === 0 ? "location" : undefined}
         >
           <span class="orbital-nav__beam" aria-hidden="true"></span>

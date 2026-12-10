@@ -1,5 +1,9 @@
 
 ---
+import { getLocale, getCopy } from "../../i18n";
+const locale = getLocale(Astro.currentLocale);
+const c = getCopy(locale);
+
 import PanelFrame from "../ui/PanelFrame.astro";
 
 interface GalleryImage {
@@ -26,16 +30,16 @@ const { images, projectTitle } = Astro.props;
   <div class="project-gallery__heading">
     <div>
       <span class="project-gallery__eyebrow">
-        ✦ REGISTROS VISUAIS
+        {c.visualRecords}
       </span>
 
       <h2 id="project-gallery-title">
-        Galeria de <span class="glow-word">imagens.</span>
+        {c.galleryLead} <span class="glow-word">{c.galleryHighlight}</span>
       </h2>
     </div>
 
     <span class="project-gallery__count">
-      {String(images.length).padStart(2, "0")} IMAGENS
+      {String(images.length).padStart(2, "0")} {c.images}
     </span>
   </div>
 
@@ -48,7 +52,7 @@ const { images, projectTitle } = Astro.props;
         data-gallery-src={item.src}
         data-gallery-alt={item.alt}
         data-gallery-caption={item.caption ?? ""}
-        aria-label={`Ampliar imagem ${index + 1}: ${item.alt}`}
+        aria-label={`${c.enlargeImage} ${index + 1}: ${item.alt}`}
       >
         <img
           src={item.src}
@@ -63,7 +67,7 @@ const { images, projectTitle } = Astro.props;
             / {String(images.length).padStart(2, "0")}
           </span>
 
-          <span>AMPLIAR ↗</span>
+          <span>{c.enlarge}</span>
         </span>
       </button>
     ))}
@@ -73,16 +77,16 @@ const { images, projectTitle } = Astro.props;
   <dialog
     class="project-gallery__dialog"
     data-gallery-dialog
-    aria-label={`Galeria de imagens de ${projectTitle}`}
+    aria-label={`${c.galleryLabel} ${projectTitle}`}
   >
     <div class="project-gallery__dialog-top">
-      <span>VISUALIZADOR / PROJETO</span>
+      <span>{c.viewer}</span>
 
       <button
         type="button"
         class="project-gallery__close"
         data-gallery-close
-        aria-label="Fechar galeria"
+        aria-label={c.closeGallery}
       >
         ×
       </button>
@@ -93,7 +97,7 @@ const { images, projectTitle } = Astro.props;
         type="button"
         class="project-gallery__nav"
         data-gallery-prev
-        aria-label="Imagem anterior"
+        aria-label={c.prevImage}
         disabled={images.length < 2}
       >
         ‹
@@ -112,7 +116,7 @@ const { images, projectTitle } = Astro.props;
         type="button"
         class="project-gallery__nav"
         data-gallery-next
-        aria-label="Próxima imagem"
+        aria-label={c.nextImage}
         disabled={images.length < 2}
       >
         ›
@@ -416,7 +420,7 @@ const { images, projectTitle } = Astro.props;
         "[data-gallery-large]"
       );
 
-      const caption = gallery.querySelector<HTMLElement>(
+      const caption = dialog?.querySelector<HTMLElement>(
         "[data-gallery-caption]"
       );
 

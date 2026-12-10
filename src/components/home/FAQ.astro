@@ -1,37 +1,10 @@
 
 ---
-const faqs = [
-  {
-    question: "Que tipos de projetos você atende?",
-    answer:
-      "Trabalho com desenvolvimento de software, APIs, automações e edição de vídeo. O escopo é definido conforme as necessidades de cada projeto."
-  },
-  {
-    question: "Como funciona o orçamento?",
-    answer:
-      "Conversamos sobre seus objetivos, requisitos, referências e prazo desejado. Com essas informações, podemos definir o escopo e avaliar os valores."
-  },
-  {
-    question: "Quanto tempo leva um projeto?",
-    answer:
-      "O prazo depende da complexidade, dos recursos necessários e do material disponível. Uma previsão pode ser alinhada antes do início do trabalho."
-  },
-  {
-    question: "Como acompanho o andamento?",
-    answer:
-      "Podemos combinar etapas, canais de comunicação e atualizações de progresso de acordo com as características do projeto."
-  },
-  {
-    question: "Posso solicitar alterações?",
-    answer:
-      "As revisões e os ajustes podem ser definidos no escopo inicial. Mudanças adicionais são avaliadas conforme a necessidade."
-  },
-  {
-    question: "Como começamos?",
-    answer:
-      "Entre em contato e conte um pouco sobre sua ideia. Podemos conversar sobre os objetivos, as possibilidades e os próximos passos."
-  }
-];
+import { getLocale, getTranslations } from "../../i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+const homePath = locale === "en" ? "/en/" : "/";
+const faqs = t.faq.items;
 
 import SectionMarker from "../ui/SectionMarker.astro";
 import PanelFrame from "../ui/PanelFrame.astro";
@@ -47,24 +20,21 @@ import PanelFrame from "../ui/PanelFrame.astro";
     <div class="faq-intro">
         <SectionMarker
         number="05"
-        label="PERGUNTAS FREQUENTES"
+        label={t.faq.marker}
         />
 
 
     <h2 id="faq-title">
-    Antes de
-    <span class="glow-word"> começarmos.</span>
+    {t.faq.lead}<span class="glow-word">{t.faq.highlight}</span>
     </h2>
 
 
       <p>
-        Algumas respostas para facilitar
-        nosso primeiro contato e esclarecer
-        como podemos trabalhar juntos.
+        {t.faq.description}
       </p>
 
-      <a href="/#contato" class="faq-contact">
-        Ainda tem dúvidas?
+      <a href={`${homePath}#contato`} class="faq-contact">
+        {t.faq.contact}
         <span aria-hidden="true">↗</span>
       </a>
     </div>

@@ -1,5 +1,8 @@
 
 ---
+import { getLocale, getTranslations } from "../i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
 import { portfolioContact } from "../config/site";
 
 const year = new Date().getFullYear();
@@ -18,11 +21,11 @@ const email = portfolioContact.email.trim();
       </span>
 
       <p>
-        © {year} Portfólio da <strong>{siteName}</strong>.
+        © {year} {locale === "en" ? "" : `${t.footer.before} `}<strong>{siteName}</strong>{t.footer.after}
       </p>
     </div>
 
-    <nav class="site-footer__links" aria-label="Links do rodapé">
+    <nav class="site-footer__links" aria-label={t.footer.label}>
       {githubUrl && (
         <a
           href={githubUrl}
@@ -37,7 +40,7 @@ const email = portfolioContact.email.trim();
       {email && (
         <a href={`mailto:${email}`}>
           <span class="site-footer__dot" aria-hidden="true"></span>
-          E-mail profissional
+          {t.footer.email}
         </a>
       )}
     </nav>

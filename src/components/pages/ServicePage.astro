@@ -1,0 +1,59 @@
+
+---
+import { getLocale, getCopy } from "../../i18n";
+const locale = getLocale(Astro.currentLocale);
+const c = getCopy(locale);
+import { homePath } from "../../i18n/routes";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+import type { Service } from "../../data/services";
+
+
+
+const { service } = Astro.props as {
+  service: Service;
+};
+---
+
+<BaseLayout title={`${service.title} | Dani`} description={service.summary}>
+  <section class="service-detail">
+    <a href={homePath(locale)}>{c.backHome}</a>
+
+    <h1>{service.title}</h1>
+    <p>{service.description}</p>
+
+    <h2>{c.offer}</h2>
+
+    <ul>
+      {service.deliverables.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+
+    <h2>{c.work}</h2>
+    <p>
+      {c.serviceProjects}
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .service-detail {
+    max-width: 800px;
+    padding-block: 4rem;
+  }
+
+  .service-detail a {
+    color: #c8adff;
+  }
+
+  .service-detail h2 {
+    margin-top: 3rem;
+  }
+
+  .service-detail li {
+    margin-block: 0.75rem;
+    line-height: 1.6;
+  }
+</style>

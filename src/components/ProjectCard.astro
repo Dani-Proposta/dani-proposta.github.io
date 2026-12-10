@@ -1,15 +1,21 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { services } from "../data/services";
+import { getLocale, getCopy } from "../i18n";
+const locale = getLocale(Astro.currentLocale);
+const c = getCopy(locale);
+import { projectPath } from "../i18n/routes";
+import type { LocalizedProject } from "../data/projects";
+
+
+import { getServices } from "../data/services";
 import PanelFrame from "./ui/PanelFrame.astro";
 
 interface Props {
-  project: CollectionEntry<"projects">;
+  project: LocalizedProject;
 }
 
 const { project } = Astro.props;
 
-const service = services.find(
+const service = getServices(locale).find(
   (item) => item.slug === project.data.service
 );
 
@@ -28,15 +34,15 @@ const cover = project.data.cover?.trim() || null;
 
 const coverAlt =
   project.data.coverAlt?.trim() ||
-  `Prévia visual do projeto ${project.data.title}`;
+  `${c.preview} ${project.data.title}`;
 
 ---
 
 <a
   class="project-card tech-panel"
   data-kind={project.data.service}
-  href={`/projetos/${project.id}/`}
-  aria-label={`Ver detalhes do projeto ${project.data.title}`}
+  href={projectPath(locale, project.id)}
+  aria-label={`${c.details} ${project.data.title}`}
 >
   <PanelFrame />
 
@@ -67,7 +73,7 @@ const coverAlt =
     )}
 
     <div class="project-card__media-top" aria-hidden="true">
-      <span>REGISTRO / {isVideo ? "MOTION" : "CODE"}</span>
+      <span>{c.record} {isVideo ? "MOTION" : "CODE"}</span>
       <span class="project-card__signal"></span>
     </div>
 
@@ -78,12 +84,12 @@ const coverAlt =
   <div class="project-card__body">
     <div class="project-card__meta">
       <span class="project-card__category">
-        {service?.title ?? "Projeto"}
+        {service?.title ?? c.project}
       </span>
 
       {isFeatured && (
         <span class="project-card__featured">
-          ✦ DESTAQUE
+          {c.featuredShort}
         </span>
       )}
     </div>
@@ -96,7 +102,7 @@ const coverAlt =
 
     <div
       class="project-card__technologies"
-      aria-label="Tecnologias utilizadas"
+      aria-label={c.techUsed}
     >
       {technologies.map((technology) => (
         <span>{technology}</span>
@@ -110,7 +116,7 @@ const coverAlt =
     </div>
 
     <div class="project-card__footer">
-      <span>Explorar projeto</span>
+      <span>{c.exploreProject}</span>
 
       <svg
         width="19"
